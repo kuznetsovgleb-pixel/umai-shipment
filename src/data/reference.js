@@ -148,6 +148,8 @@ export const STORES = [
   "Достор44 Красная Речка",
   "Достор 45 Байтик",
   "Достор46 Уч-Терек",
+  "Достор48 Дача Суу",
+  "Достор51",
   "SPAR-01 ЦГ",
   "SPAR-02 Балыкчы",
   "SPAR-03 Толкун",
@@ -431,6 +433,8 @@ export const STORE_WINDOWS = {
   "Достор44 Красная Речка": "09:00-17:00",
   "Достор 45 Байтик": "09:00-17:00",
   "Достор46 Уч-Терек": "09:00-17:00",
+  "Достор48 Дача Суу": "09:00-17:00",
+  "Достор51": "09:00-17:00",
   "SPAR-01 ЦГ": "09:00-17:20",
   "SPAR-02 Балыкчы": "09:00-17:20",
   "SPAR-03 Толкун": "09:00-17:20",
@@ -732,6 +736,8 @@ const SEVER_STORES_RAW = [
   "Достор 45 Байтик",
   "Достор36 Нижняя Ала-Арча",
   "Глобус104 Беловодское Кирова",
+  "Достор48 Дача Суу",
+  "Достор51",
 ];
 
 // сортировка списка выбора: по алфавиту и по номерам (Глобус2 < Глобус10 < Глобус100)
@@ -740,13 +746,15 @@ export const SEVER_STORES = [...SEVER_STORES_RAW].sort((x, y) =>
   storeSortKey(x).localeCompare(storeSortKey(y), "ru", { numeric: true, sensitivity: "base" })
 );
 // Основные вкладки ККЦП и Хлебзавод: без южных (они в Холод Юг), каракольских и магазинов Севера (они в Севере)
-export const STORES_NO_SEVER = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s));
+// магазины, которые есть и в «Регионах», и в основных вкладках складов
+const SEVER_AND_MAIN = ["Достор48 Дача Суу", "Достор51"];
+export const STORES_NO_SEVER = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || SEVER_AND_MAIN.includes(s));
 // основная вкладка Хлебзавод: то же, плюс эти Глобусы (они есть и в «Регионах»)
 const HLEBZAVOD_EXTRA = [
   "Глобус 2 Сокулук", "Глобус10 Ново-Павловка", "Глобус17 Токмок", "Глобус51 Кант",
   "Глобус52 Байтик", "Глобус81 Ивановка", "Глобус86 Майрам Апа", "Глобус93 Таш-Мойнок",
 ];
-export const STORES_HLEBZAVOD = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || HLEBZAVOD_EXTRA.includes(s));
+export const STORES_HLEBZAVOD = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || HLEBZAVOD_EXTRA.includes(s) || SEVER_AND_MAIN.includes(s));
 
 
 // итог на ГМ = паллеты + роллкейджи × коэффициент
