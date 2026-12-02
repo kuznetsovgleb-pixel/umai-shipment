@@ -184,7 +184,8 @@ const EURO_AMERICAN_COEF = 1.2;
 
 // коробки → паллето-эквивалент: до 20 шт — 0.5 паллеты, от 20 до 40 — целая паллета,
 // дальше по той же логике (каждые следующие 20 коробок = ещё +0.5 паллеты)
-const boxesToPallets = (boxes) => (boxes > 0 ? Math.ceil(boxes / 20) * 0.5 : 0);
+// half — сколько коробок в 0,5 паллеты (по умолчанию 20; у КЦП, Сендвичей, ККЦП и Хлебзавода 15: 30 коробок = паллета)
+const boxesToPallets = (boxes, half = 20) => (boxes > 0 ? Math.ceil(boxes / half) * 0.5 : 0);
 
 const rowIssues = (r, requiresWeight = false, qtyMode = "default", requiresCategory = false) => {
   const qtyFilled =
@@ -373,11 +374,11 @@ const consolidateRows = (warehouses, dayData) => {
         total = Math.ceil((euro + american * EURO_AMERICAN_COEF) * 100) / 100;
       } else if (qtyMode === "boxes") {
         boxes = parseInt(r.boxes, 10) || 0;
-        total = Math.ceil(boxesToPallets(boxes) * 100) / 100;
+        total = Math.ceil(boxesToPallets(boxes, w.boxesHalfPallet) * 100) / 100;
       } else if (qtyMode === "palletsBoxes") {
         pallets = parseInt(r.pallets, 10) || 0;
         boxes = parseInt(r.boxes, 10) || 0;
-        total = Math.ceil((pallets + boxesToPallets(boxes)) * 100) / 100;
+        total = Math.ceil((pallets + boxesToPallets(boxes, w.boxesHalfPallet)) * 100) / 100;
       } else if (qtyMode === "palletsAmericanBoxes") {
         pallets = parseInt(r.pallets, 10) || 0;
         american = parseInt(r.american, 10) || 0;
@@ -391,6 +392,7 @@ const consolidateRows = (warehouses, dayData) => {
 
       const fallbackWeight = (qtyMode === "palletsBoxes" || qtyMode === "palletsAmericanBoxes" || qtyMode === "boxes") ? total * PALLET_KG : (pallets || 0) * PALLET_KG + (rolls || 0) * ROLL_KG;
       const unloadSec = w.unloadPerPalletSec || PALLET_UNLOAD_SEC;
+      const pointUnloadSec = w.pointUnloadSec || POINT_UNLOAD_SEC;
 
       rows.push({
         id: r.id, whId: w.id, warehouse: w.name, shipPoint: w.shipPoint, accent: w.accent,
@@ -398,7 +400,7 @@ const consolidateRows = (warehouses, dayData) => {
         pallets, rolls, euro, american, boxes,
         weight: weight === null ? Math.round(fallbackWeight * 100) / 100 : Math.round(weight * 100) / 100,
         total,
-        unloadSec,
+        unloadSec, pointUnloadSec,
         shiftDay: Boolean(w.shipNextDay),
         group: w.perOrderCategory ? (r.category || "") : (GROUP_BY_WAREHOUSE[w.id] || ""),
       });
@@ -1862,7 +1864,7 @@ function WarehousePanel({ wh, rows, submitted: submittedProp, date, scope, onCop
           </div>
           <p className="text-sm text-stone-500">
             {wh.autoOrderCode ? "Номер заказа присваивается автоматически" : "Заказ №"}, {qtyDescription}{requiresWeight ? ", вес" : ""}{requiresCategory ? ", товарная категория" : ""} на {dateLabel}. Магазин выбирается из списка (можно искать по номеру или названию).
-            {(qtyMode === "palletsBoxes" || qtyMode === "palletsAmericanBoxes" || qtyMode === "boxes") && " Коробки пересчитываются в паллеты автоматически (до 20 шт — 0,5 паллеты, 20–40 — целая паллета и так далее)."}
+            {(qtyMode === "palletsBoxes" || qtyMode === "palletsAmericanBoxes" || qtyMode === "boxes") && ` Коробки пересчитываются в паллеты автоматически (${wh.boxesHalfPallet ? "до 15 шт — 0,5 паллеты, 16–30 — целая паллета" : "до 20 шт — 0,5 паллеты, 20–40 — целая паллета"} и так далее).`}
             {qtyMode === "palletsAmericanBoxes" && " Вес считается автоматически, вручную вводить не нужно."}
           </p>
         </div>
