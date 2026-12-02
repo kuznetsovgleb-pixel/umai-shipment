@@ -47,7 +47,7 @@ export function buildWorkbook(dateIso, consolidated, vehicles, options = {}) {
     return [
       `${r.order}_${fmtDateCompact(dIso)}`, fmtDateRu(dIso), r.shipPoint, r.store,
       r.total, "Паллета", r.weight,
-      r.unloadSec, POINT_UNLOAD_SEC,
+      r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
       r.group || "",
     ];
   });
@@ -152,6 +152,7 @@ export function buildRegionTransfers(dateIso, consolidated, { point, whIds, pref
       total: round2(rows.reduce((s, r) => s + r.total, 0)),
       weight: round2(rows.reduce((s, r) => s + r.weight, 0)),
       unloadSec: rows[0].unloadSec,
+      pointUnloadSec: rows[0].pointUnloadSec,
       group: pickGroup(rows),
     });
   });
@@ -172,14 +173,14 @@ export function buildRegionWorkbook(dateIso, consolidated, cfg) {
   const storeRows = consolidated.map((r) => [
     `${r.order}_${dateSuffix}`, dateLabel, cfg.point, r.store,
     r.total, "Паллета", r.weight,
-    r.unloadSec, POINT_UNLOAD_SEC,
+    r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
     r.group || "",
   ]);
 
   const transferRows = buildRegionTransfers(dateIso, consolidated, cfg).map((t) => [
     t.order, dateLabel, t.shipPoint, t.store,
     t.total, "Паллета", t.weight,
-    t.unloadSec, POINT_UNLOAD_SEC,
+    t.unloadSec, t.pointUnloadSec ?? POINT_UNLOAD_SEC,
     t.group,
   ]);
 
@@ -238,7 +239,7 @@ export function buildHolodYugWorkbook(dateIso, consolidated) {
   const ordersRows = consolidated.map((r) => [
     `${r.order}_${dateSuffix}`, dateLabel, r.shipPoint, r.store,
     r.total, "Паллета", r.weight,
-    r.unloadSec, POINT_UNLOAD_SEC,
+    r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
     r.group || "",
   ]);
 
@@ -275,7 +276,7 @@ export function buildReturnsWorkbook(dateIso, rows, allStores = STORES) {
   const ordersRows = rows.map((r) => [
     `${r.order}_${dateSuffix}`, dateLabel, r.sender, r.receiver,
     r.total, "Паллета", r.weight,
-    r.unloadSec, POINT_UNLOAD_SEC,
+    r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
     "",
   ]);
   const storesHeader = ["Код магазина", "Временное окно приемки (в будни)", "Время на разгрузку, сек (на точку)"];
