@@ -727,7 +727,6 @@ const SEVER_STORES_RAW = [
   "Достор33 Кемин",
   "Глобус86 Майрам Апа",
   "Достор 9 Тулпар",
-  "Глобус10 Ново-Павловка",
   "Достор 7 Романовка",
   "Глобус 2 Сокулук",
   "Глобус19 Береке (Александровка)",
@@ -758,7 +757,7 @@ const SEVER_AND_MAIN = ["Достор47", "Достор48 Дача Суу", "Д�
 export const STORES_NO_SEVER = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || SEVER_AND_MAIN.includes(s));
 // основная вкладка Хлебзавод: то же, плюс эти Глобусы (они есть и в «Регионах»)
 const HLEBZAVOD_EXTRA = [
-  "Глобус 2 Сокулук", "Глобус10 Ново-Павловка", "Глобус17 Токмок", "Глобус51 Кант",
+  "Глобус 2 Сокулук", "Глобус17 Токмок", "Глобус51 Кант",
   "Глобус52 Байтик", "Глобус81 Ивановка", "Глобус86 Майрам Апа", "Глобус93 Таш-Мойнок",
 ];
 export const STORES_HLEBZAVOD = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || HLEBZAVOD_EXTRA.includes(s) || SEVER_AND_MAIN.includes(s));
