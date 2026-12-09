@@ -756,7 +756,7 @@ export const SEVER_STORES = [...SEVER_STORES_RAW].sort((x, y) =>
 );
 // Основные вкладки ККЦП и Хлебзавод: без южных (они в Холод Юг), каракольских и магазинов Севера (они в Севере)
 // магазины, которые есть и в «Регионах», и в основных вкладках складов
-const SEVER_AND_MAIN = ["Достор47 Панфиловка", "Достор48 Дача Суу", "Достор51"];
+const SEVER_AND_MAIN = ["Достор47 Панфиловка", "Достор48 Дача Суу", "Достор50", "Достор51"];
 export const STORES_NO_SEVER = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || SEVER_AND_MAIN.includes(s));
 // основная вкладка Хлебзавод: то же, плюс эти Глобусы (они есть и в «Регионах»)
 const HLEBZAVOD_EXTRA = [
