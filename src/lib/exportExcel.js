@@ -22,6 +22,9 @@ const addDaysIso = (iso, n) => {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 
+// «Ранняя доставка» = 1 для магазинов SPAR в категории СП, для остальных пусто
+const earlyDelivery = (store, group) => (/^spar/i.test(String(store || "").trim()) && String(group || "").trim() === "СП" ? 1 : "");
+
 const composeSkills = (tons, gb) => {
   const parts = [];
   if (tons && Number(tons) <= 5) parts.push("5т");
@@ -37,7 +40,7 @@ export function buildWorkbook(dateIso, consolidated, vehicles, options = {}) {
     "Номер заказа *", "Дата доставки*", "Наименование точки отгрузки*", "Наименование точки доставки*",
     "Кол-во ГМ", "Тип ГМ", "Вес (брутто), кг",
     "Время на разгрузку, сек (на единицу груза)", "Время на разгрузку, сек (на точку)",
-    "Товарная группа",
+    "Товарная группа", "Ранняя доставка",
   ];
   // options.nextDayExcept — набор магазинов, у которых дата остаётся текущей; остальным +1 день
   const ordersRows = consolidated.map((r) => {
@@ -48,7 +51,7 @@ export function buildWorkbook(dateIso, consolidated, vehicles, options = {}) {
       `${r.order}_${fmtDateCompact(dIso)}`, fmtDateRu(dIso), r.shipPoint, r.store,
       r.total, "Паллета", r.weight,
       r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
-      r.group || "",
+      r.group || "", earlyDelivery(r.store, r.group),
     ];
   });
 
@@ -167,21 +170,21 @@ export function buildRegionWorkbook(dateIso, consolidated, cfg) {
     "Номер заказа *", "Дата доставки*", "Наименование точки отгрузки*", "Наименование точки доставки*",
     "Кол-во ГМ", "Тип ГМ", "Вес (брутто), кг",
     "Время на разгрузку, сек (на единицу груза)", "Время на разгрузку, сек (на точку)",
-    "Товарная группа",
+    "Товарная группа", "Ранняя доставка",
   ];
 
   const storeRows = consolidated.map((r) => [
     `${r.order}_${dateSuffix}`, dateLabel, cfg.point, r.store,
     r.total, "Паллета", r.weight,
     r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
-    r.group || "",
+    r.group || "", earlyDelivery(r.store, r.group),
   ]);
 
   const transferRows = buildRegionTransfers(dateIso, consolidated, cfg).map((t) => [
     t.order, dateLabel, t.shipPoint, t.store,
     t.total, "Паллета", t.weight,
     t.unloadSec, t.pointUnloadSec ?? POINT_UNLOAD_SEC,
-    t.group,
+    t.group, "",
   ]);
 
   const wb = XLSX.utils.book_new();
@@ -234,13 +237,13 @@ export function buildHolodYugWorkbook(dateIso, consolidated) {
     "Номер заказа *", "Дата доставки*", "Наименование точки отгрузки*", "Наименование точки доставки*",
     "Кол-во ГМ", "Тип ГМ", "Вес (брутто), кг",
     "Время на разгрузку, сек (на единицу груза)", "Время на разгрузку, сек (на точку)",
-    "Товарная группа",
+    "Товарная группа", "Ранняя доставка",
   ];
   const ordersRows = consolidated.map((r) => [
     `${r.order}_${dateSuffix}`, dateLabel, r.shipPoint, r.store,
     r.total, "Паллета", r.weight,
     r.unloadSec, r.pointUnloadSec ?? POINT_UNLOAD_SEC,
-    r.group || "",
+    r.group || "", earlyDelivery(r.store, r.group),
   ]);
 
   const wb = XLSX.utils.book_new();
