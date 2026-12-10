@@ -762,6 +762,7 @@ export const STORES_NO_SEVER = STORES_NO_YUG.filter((s) => !SEVER_STORES.include
 const HLEBZAVOD_EXTRA = [
   "Глобус 2 Сокулук", "Глобус17 Токмок", "Глобус51 Кант",
   "Глобус52 Байтик", "Глобус81 Ивановка", "Глобус86 Майрам Апа", "Глобус93 Таш-Мойнок",
+  "Глобус104 Беловодское Кирова",
 ];
 export const STORES_HLEBZAVOD = STORES_NO_YUG.filter((s) => !SEVER_STORES.includes(s) || HLEBZAVOD_EXTRA.includes(s) || SEVER_AND_MAIN.includes(s));
 
