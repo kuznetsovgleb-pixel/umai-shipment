@@ -193,6 +193,7 @@ const rowIssues = (r, requiresWeight = false, qtyMode = "default", requiresCateg
     qtyMode === "euroAmericanBoxes" ? (r.euro !== "" || r.american !== "" || r.boxes !== "") :
     qtyMode === "palletsBoxes" ? (r.pallets !== "" || r.boxes !== "") :
     qtyMode === "boxes" ? r.boxes !== "" :
+    qtyMode === "pallets" ? r.pallets !== "" :
     qtyMode === "palletsAmericanBoxes" ? (r.pallets !== "" || r.american !== "" || r.boxes !== "") :
     (r.pallets !== "" || r.rolls !== "");
   const hasData = Boolean(r.order.trim() || r.store || qtyFilled || (r.weight && r.weight !== "") || r.category);
@@ -232,7 +233,7 @@ const findDuplicateStores = (rows, byCategory = false) => {
   return new Set(Object.keys(counts).filter((k) => counts[k] > 1));
 };
 
-const TABS = ["prigorodnoe", "argo", "pto", "sagadalieva", "sagadalieva_zamorozka", "hlebzavod", "kkcp", "kcp", "sendvichi", "transit_yug", "transit_sever", "returns", "zhashylcha", "karakol", "bazar_korgon", "osh", "transit", "sever", "holod_yug", "otl", "wh_export"];
+const TABS = ["prigorodnoe", "argo", "pto", "sagadalieva", "sagadalieva_zamorozka", "hlebzavod", "kkcp", "kcp", "sendvichi", "umut", "transit_yug", "transit_sever", "returns", "zhashylcha", "karakol", "bazar_korgon", "osh", "transit", "sever", "holod_yug", "otl", "wh_export"];
 
 // список времени погрузки для выбора у ТС
 const LOAD_TIME_OPTIONS = Array.from({ length: 11 }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
@@ -254,6 +255,7 @@ const GROUP_BY_WAREHOUSE = {
   kkcp: "СП",
   kcp: "СП",
   sendvichi: "СП",
+  umut: "",
 };
 
 // склад основной вкладки с учётом автонумерации заказов (КЦП/Сендвичи — в WAREHOUSES, остальные — по коду)
@@ -375,6 +377,9 @@ const consolidateRows = (warehouses, dayData) => {
       } else if (qtyMode === "boxes") {
         boxes = parseInt(r.boxes, 10) || 0;
         total = Math.ceil(boxesToPallets(boxes, w.boxesHalfPallet) * 100) / 100;
+      } else if (qtyMode === "pallets") {
+        pallets = parseInt(r.pallets, 10) || 0;
+        total = pallets;
       } else if (qtyMode === "palletsBoxes") {
         pallets = parseInt(r.pallets, 10) || 0;
         boxes = parseInt(r.boxes, 10) || 0;
@@ -390,7 +395,7 @@ const consolidateRows = (warehouses, dayData) => {
         total = Math.ceil((pallets + rolls * COEFFICIENT) * 100) / 100;
       }
 
-      const fallbackWeight = (qtyMode === "palletsBoxes" || qtyMode === "palletsAmericanBoxes" || qtyMode === "boxes") ? total * PALLET_KG : (pallets || 0) * PALLET_KG + (rolls || 0) * ROLL_KG;
+      const fallbackWeight = (qtyMode === "palletsBoxes" || qtyMode === "palletsAmericanBoxes" || qtyMode === "boxes" || qtyMode === "pallets") ? total * PALLET_KG : (pallets || 0) * PALLET_KG + (rolls || 0) * ROLL_KG;
       const unloadSec = w.unloadPerPalletSec || PALLET_UNLOAD_SEC;
       const pointUnloadSec = w.pointUnloadSec || POINT_UNLOAD_SEC;
 
@@ -414,7 +419,7 @@ const consolidateRows = (warehouses, dayData) => {
 // ---------------------------------------------------------------------------
 
 // склады Холода Юга с той же формой, что и на основных вкладках
-const YUG_WH_IDS = ["sagadalieva_zamorozka", "hlebzavod", "kkcp"];
+const YUG_WH_IDS = ["sagadalieva_zamorozka", "hlebzavod", "kkcp", "kcp"];
 const YUG_WHS = withAuto(YUG_WH_IDS.map((id) => WAREHOUSES.find((w) => w.id === id)), "yug");
 // ПТО в Караколе, Базар-Коргоне и Оше подаёт паллеты и коробки (вместо роллов)
 const ptoBoxes = (list) => list.map((w) => (w.id === "pto" ? { ...w, qtyMode: "palletsBoxes" } : w));
@@ -458,6 +463,7 @@ const YUG_STATUS_WHS = [
   { id: "transit_yug", name: YUG_TR_NAME, accent: "teal" },
   { id: "hlebzavod", name: "Хлебзавод", accent: "amber" },
   { id: "kkcp", name: "ККЦП", accent: "violet" },
+  { id: "kcp", name: "КЦП (Кулинария)", accent: "cyan" },
 ];
 
 const yugHasData = (r) => Boolean(String(r.order || "").trim() || r.store || r.weight || r.volume || r.boxes);
@@ -1546,7 +1552,7 @@ export default function ShipmentApp() {
             onSubmit={() => submitWarehouse(activeTab)}
             onUnlock={() => unlockWarehouse(activeTab)}
             dateLabel={fmtDateRu(whShipDate(WAREHOUSES.find((w) => w.id === activeTab), date))}
-            stores={activeTab === "hlebzavod" ? STORES_HLEBZAVOD : ["kkcp", "kcp", "sendvichi"].includes(activeTab) ? STORES_NO_SEVER : YUG_WAREHOUSE_IDS.includes(activeTab) ? STORES_NO_YUG : STORES_NO_KARAKOL}
+            stores={activeTab === "umut" ? RETURNS_STORES : activeTab === "hlebzavod" ? STORES_HLEBZAVOD : ["kkcp", "kcp", "sendvichi"].includes(activeTab) ? STORES_NO_SEVER : YUG_WAREHOUSE_IDS.includes(activeTab) ? STORES_NO_YUG : STORES_NO_KARAKOL}
           />
         ) : (
           <OtlPanel
@@ -1852,6 +1858,7 @@ function WarehousePanel({ wh, rows, submitted: submittedProp, date, scope, onCop
     qtyMode === "euroAmerican" ? "количество евро- и американских паллет" :
     qtyMode === "palletsBoxes" ? "количество паллет и коробок" :
     qtyMode === "boxes" ? "количество коробок" :
+    qtyMode === "pallets" ? "количество паллет" :
     qtyMode === "palletsAmericanBoxes" ? "количество паллет, американцев и коробок" :
     "количество паллет и роллкейджей";
 
@@ -1923,6 +1930,7 @@ function WarehousePanel({ wh, rows, submitted: submittedProp, date, scope, onCop
                   <th className="text-left font-semibold px-4 py-3 w-28">Коробки</th>
                 </>
               )}
+              {qtyMode === "pallets" && <th className="text-left font-semibold px-4 py-3 w-32">Паллеты</th>}
               {qtyMode === "default" && (
                 <>
                   <th className="text-left font-semibold px-4 py-3 w-32">Паллеты</th>
@@ -2052,6 +2060,18 @@ function WarehousePanel({ wh, rows, submitted: submittedProp, date, scope, onCop
                         {issues.missingQty && <div className="text-xs text-rose-600 mt-1">Укажите паллеты, американцев или коробки</div>}
                       </td>
                     </>
+                  )}
+                  {qtyMode === "pallets" && (
+                    <td className="px-4 py-2">
+                      <input
+                        type="text" inputMode="numeric" disabled={submitted} value={r.pallets}
+                        onChange={(e) => onUpdate(r.id, "pallets", e.target.value)}
+                        onPaste={(e) => { e.preventDefault(); onPasteQty(r.id, "pallets", e.clipboardData.getData("text")); }}
+                        placeholder="0"
+                        className={`w-full font-mono text-sm rounded-md border px-2 py-1.5 outline-none disabled:bg-stone-50 disabled:text-stone-400 ${issues.missingQty ? errBorder : okBorder}`}
+                      />
+                      {issues.missingQty && <div className="text-xs text-rose-600 mt-1">Укажите паллеты</div>}
+                    </td>
                   )}
                   {qtyMode === "default" && (
                     <>
@@ -3381,6 +3401,7 @@ function HolodYugPanel({ date, onDateChange, yDay, loading, sub, onSubChange, wh
     { id: "transit_yug", name: YUG_TR_NAME, accent: "teal" },
     { id: "hlebzavod", name: "Хлебзавод", accent: "amber" },
     { id: "kkcp", name: "ККЦП", accent: "violet" },
+    { id: "kcp", name: "КЦП (Кулинария)", accent: "cyan" },
   ];
 
   return (
