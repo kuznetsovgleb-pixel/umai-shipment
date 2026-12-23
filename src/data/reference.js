@@ -633,6 +633,7 @@ export const WAREHOUSES = [
   // shipPoint — название точки отгрузки в TMS (при необходимости поправьте под справочник TMS).
   { id: "kcp", boxesHalfPallet: 15, pointUnloadSec: 600, name: "КЦП (Кулинария)", accent: "cyan", shipPoint: "Кулинарное производство", qtyMode: "boxes", submitDayBefore: true, autoOrderCode: "601", perOrderCategory: true, categories: ["СП", "Заморозка"], storeDupByCategory: true },
   { id: "sendvichi", boxesHalfPallet: 15, pointUnloadSec: 600, name: "Сендвичи (Медерова)", accent: "fuchsia", shipPoint: "Глобус26 Медерова", qtyMode: "boxes", submitDayBefore: true, autoOrderCode: "602", perOrderCategory: true, categories: ["СП", "Заморозка"], storeDupByCategory: true },
+  { id: "umut", name: "УМУТ", accent: "teal", shipPoint: "УМУТ", qtyMode: "pallets", submitDayBefore: true, autoOrderCode: "607" },
   { id: "transit_yug", name: "Транзит Юг", accent: "teal", shipPoint: "РЦ Транзит Юг", qtyMode: "palletsAmericanBoxes", perOrderCategory: true },
   { id: "transit_sever", name: "Транзит Север", accent: "lime", shipPoint: "РЦ Транзит Север", qtyMode: "palletsAmericanBoxes", perOrderCategory: true },
 ];
@@ -668,7 +669,7 @@ export const TRANSIT_TRANSFER_IDS = [...REGION_WAREHOUSE_IDS, ...TRANSIT_WAREHOU
 //   Каракол 9xx, Базар-Коргон 2xx, Ош 3xx.
 export const AUTO_ORDER_CODES = {
   main: { hlebzavod: "603", kkcp: "604", transit_yug: "605", transit_sever: "606" },
-  yug: { hlebzavod: "703", kkcp: "704" },
+  yug: { kcp: "701", hlebzavod: "703", kkcp: "704" },
   sever: { hlebzavod: "803", kkcp: "804", kcp: "801", sendvichi: "802", transit_yug: "805", transit_sever: "806" },
   karakol: { transit_sever: "906" },
   bazar_korgon: {},
