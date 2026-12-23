@@ -420,7 +420,12 @@ const consolidateRows = (warehouses, dayData) => {
 
 // склады Холода Юга с той же формой, что и на основных вкладках
 const YUG_WH_IDS = ["sagadalieva_zamorozka", "hlebzavod", "kkcp", "kcp"];
-const YUG_WHS = withAuto(YUG_WH_IDS.map((id) => WAREHOUSES.find((w) => w.id === id)), "yug");
+// на Холоде Юг КЦП (Кулинария) подаёт только паллеты (без коробок)
+const YUG_WH_OVERRIDES = { kcp: { qtyMode: "pallets" } };
+const YUG_WHS = withAuto(YUG_WH_IDS.map((id) => {
+  const w = WAREHOUSES.find((x) => x.id === id);
+  return YUG_WH_OVERRIDES[id] ? { ...w, ...YUG_WH_OVERRIDES[id] } : w;
+}), "yug");
 // ПТО в Караколе, Базар-Коргоне и Оше подаёт паллеты и коробки (вместо роллов)
 const ptoBoxes = (list) => list.map((w) => (w.id === "pto" ? { ...w, qtyMode: "palletsBoxes" } : w));
 const REGION_WHS = ptoBoxes(withAuto(REGION_WAREHOUSE_IDS.map((id) => WAREHOUSES.find((w) => w.id === id)), "bazar_korgon"));
