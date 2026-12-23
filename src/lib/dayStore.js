@@ -41,6 +41,7 @@ export const emptyDay = () => ({
   rows_kkcp: [makeEmptyRow()],
   rows_kcp: [makeEmptyRow()],
   rows_sendvichi: [makeEmptyRow()],
+  rows_umut: [makeEmptyRow()],
   rows_transit_yug: [makeEmptyRow()],
   rows_transit_sever: [makeEmptyRow()],
   submitted_prigorodnoe: false,
@@ -52,6 +53,7 @@ export const emptyDay = () => ({
   submitted_kkcp: false,
   submitted_kcp: false,
   submitted_sendvichi: false,
+  submitted_umut: false,
   submitted_transit_yug: false,
   submitted_transit_sever: false,
   vehicles: seedVehiclesForDay(),
@@ -78,7 +80,7 @@ export function subscribeToDay(date, onChange, onError) {
         // в днях, созданных до появления КЦП/Сендвичей, этих полей нет — подставляем пустые
         const data = snap.data();
         const fill = {};
-        ["kcp", "sendvichi"].forEach((id) => {
+        ["kcp", "sendvichi", "umut"].forEach((id) => {
           if (!data[`rows_${id}`]) fill[`rows_${id}`] = [makeEmptyRow()];
           if (data[`submitted_${id}`] === undefined) fill[`submitted_${id}`] = false;
         });
@@ -414,14 +416,14 @@ export const setSeverSubmitted = severStore.setSubmitted;
 // Данные копятся до дня отгрузки: на каждую дату отгрузки — свой документ.
 // ---------------------------------------------------------------------------
 
-export const HOLOD_YUG_KEYS = ["sagadalieva_zamorozka", "zhashylcha", "transit_yug", "hlebzavod", "kkcp"];
+export const HOLOD_YUG_KEYS = ["sagadalieva_zamorozka", "zhashylcha", "transit_yug", "hlebzavod", "kkcp", "kcp"];
 
 export const makeEmptyYugRow = () => ({
   id: uid(), order: "", store: "", rawStore: "", weight: "", volume: "", boxes: "", category: "",
 });
 
 // склады с обычной формой заказов (как на основных вкладках): Садыгалиева (заморозка), Хлебзавод, ККЦП
-const YUG_PLAIN_KEYS = ["sagadalieva_zamorozka", "hlebzavod", "kkcp"];
+const YUG_PLAIN_KEYS = ["sagadalieva_zamorozka", "hlebzavod", "kkcp", "kcp"];
 const emptyYugRowsFor = (key) => [YUG_PLAIN_KEYS.includes(key) ? makeEmptyRow() : makeEmptyYugRow()];
 
 export const emptyHolodYugDay = () => {
